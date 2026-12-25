@@ -34,6 +34,20 @@ const initDb = async () => {
             )
         `);
 
+        await promisePool.execute(`
+            CREATE TABLE IF NOT EXISTS push_subscriptions (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                user_id INT NOT NULL,
+                endpoint_hash CHAR(64) NOT NULL UNIQUE,
+                endpoint TEXT NOT NULL,
+                p256dh TEXT NOT NULL,
+                auth TEXT NOT NULL,
+                created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+            )
+        `);
+
         // Ensure users.avatar, messages.message, and messages.media_url can hold full Base64 without size limits
         await promisePool.execute(`
             ALTER TABLE users MODIFY avatar LONGTEXT DEFAULT NULL

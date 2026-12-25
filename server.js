@@ -79,6 +79,7 @@ app.use('/uploads', async (req, res, next) => {
 app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/chat', require('./routes/chatRoutes'));
 app.use('/api/upload', require('./routes/uploadRoutes'));
+app.use('/api/push', require('./routes/pushRoutes'));
 
 // Setup Socket.IO with 100MB buffer for media
 const io = new Server(server, {

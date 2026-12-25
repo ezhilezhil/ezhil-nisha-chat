@@ -1,4 +1,5 @@
 const db = require('../config/db');
+const { sendPushToUser } = require('../utils/pushService');
 
 const getMessages = async (req, res) => {
     try {
@@ -85,6 +86,10 @@ const sendMessage = async (req, res) => {
         if (io && newMessage) {
             io.to(senderId.toString()).emit('message_received', newMessage);
             io.to(targetReceiverId.toString()).emit('message_received', newMessage);
+        }
+
+        if (newMessage) {
+            sendPushToUser(targetReceiverId, newMessage);
         }
 
         res.status(201).json(newMessage);

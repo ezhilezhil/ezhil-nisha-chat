@@ -1,4 +1,5 @@
 const db = require('../config/db');
+const { sendPushToUser } = require('../utils/pushService');
 
 const setupSocket = (io) => {
     // Keep track of connected users (userId -> Set of socketIds)
@@ -71,6 +72,11 @@ const setupSocket = (io) => {
                 // Send back to sender and receiver
                 io.to(senderId.toString()).emit('message_received', newMessage);
                 io.to(receiverId.toString()).emit('message_received', newMessage);
+
+                // Trigger Web Push in background for offline/backgrounded devices
+                if (newMessage) {
+                    sendPushToUser(receiverId, newMessage);
+                }
 
                 if (typeof ack === 'function') {
                     ack({ ok: true, message: newMessage });
